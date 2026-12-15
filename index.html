@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passure KNA Passport Operations</title>
+<meta name="claude:search" content="A minimal operations dashboard for passport application reviews: IDs reviewed per day, support tickets handled per day and a breakdown of flag reasons. Owner can edit the numbers in the page and save. Looks like a clean KPI report.">
+<style id="css">:root{--bg:#f6f6f9;--card:#fff;--ink:#17171c;--mute:#6b6b78;--line:#ececf1;--a:#5b5bf0;--a2:#10b9a5;--a3:#f59e0b;--soft:#efeffd;--sh:0 1px 2px rgba(20,20,40,.04),0 8px 24px rgba(20,20,40,.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0d;--card:#131318;--ink:#f4f4f6;--mute:#9a9aa8;--line:#24242c;--a:#8b8bff;--a2:#2dd4bf;--a3:#fbbf24;--soft:#1c1c2c;--sh:none}}
+:root[data-theme="dark"]{--bg:#0a0a0d;--card:#131318;--ink:#f4f4f6;--mute:#9a9aa8;--line:#24242c;--a:#8b8bff;--a2:#2dd4bf;--a3:#fbbf24;--soft:#1c1c2c;--sh:none}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 56px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--a);font-weight:700}
+h1{margin:4px 0 4px;font-size:28px;letter-spacing:-.025em;font-weight:700}
+.sub{color:var(--mute);font-size:14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:14px}
+button.p{background:var(--a);border-color:var(--a);color:#fff}
+button:hover{opacity:.85}
+.hero{border-radius:20px;padding:28px;margin-bottom:16px;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#0ea5a4);box-shadow:var(--sh)}
+.hero p{margin:0;font-size:24px;line-height:1.35;font-weight:600;letter-spacing:-.02em;max-width:720px}
+.hero small{display:block;margin-top:10px;opacity:.85;font-size:14px}
+.hero b{background:rgba(255,255,255,.2);border-radius:8px;padding:0 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--sh)}
+.k{position:relative;overflow:hidden}
+.k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--a))}
+.k .l{color:var(--mute);font-size:13px;font-weight:500}
+.k .v{font-size:36px;font-weight:700;letter-spacing:-.03em;margin:2px 0}
+.k .n{color:var(--mute);font-size:12.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}h1{font-size:24px}.hero p{font-size:20px}}
+h2{margin:0 0 2px;font-size:17px;font-weight:650}
+.cap{color:var(--mute);font-size:13px;margin-bottom:20px}
+.sc{overflow-x:auto;padding-bottom:4px}
+.pl{position:relative;display:flex;align-items:flex-end;gap:6px;height:160px;min-width:max-content;border-bottom:1px solid var(--line);padding-top:18px}
+.pl:before{content:"";position:absolute;left:0;right:0;top:18px;border-top:1px dashed var(--line)}
+.c{width:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.c i{display:block;width:100%;border-radius:7px 7px 0 0;background:var(--col);opacity:.45;min-height:3px}
+.c.pk i{opacity:1}
+.c em{font-style:normal;font-size:11px;font-weight:600;color:var(--mute);margin-bottom:3px}
+.c.pk em{color:var(--ink)}
+.av{position:absolute;left:0;right:0;border-top:2px dashed var(--a3);z-index:2;pointer-events:none}
+.av span{position:absolute;right:0;top:-20px;font-size:11px;font-weight:600;color:var(--a3);background:var(--card);padding:0 4px;border-radius:4px}
+.xl{display:flex;gap:6px;min-width:max-content;margin-top:6px}
+.xl div{width:34px;text-align:center;font-size:10.5px;line-height:1.2;color:var(--mute)}
+.xl b{display:block;font-size:12px;color:var(--ink);font-weight:600}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:12px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fl{display:grid;grid-template-columns:minmax(0,1.5fr) 3fr 64px;gap:12px;align-items:center;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}
+.fl:first-of-type{border-top:0}
+.fl .tr{height:10px;background:var(--soft);border-radius:8px;overflow:hidden}
+.fl .tr i{display:block;height:100%;background:var(--a);border-radius:8px}
+.fl.top .tr i{background:linear-gradient(90deg,var(--a),var(--a2))}
+.fl b{text-align:right;font-weight:650}
+.fl b small{color:var(--mute);font-weight:400;margin-left:4px}
+.fl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:560px){.fl{grid-template-columns:1fr 70px}.fl .tr{display:none}}
+.more{margin-top:12px;width:100%;border-radius:12px}
+#edit{display:none;margin-bottom:16px}#edit.on{display:block}
+.er{display:grid;grid-template-columns:1fr 90px 36px;gap:8px;margin-bottom:6px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;min-width:0}
+.eg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.eg h3{font-size:14px;margin:8px 0 10px}
+.bar{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+#st{color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:12px;margin-top:24px;text-align:center}
+.sec{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700;margin:30px 0 12px}
+.dh{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:780px){.dh{grid-template-columns:1fr}}
+.dh .hero{margin:0}
+.big{display:flex;flex-direction:column;justify-content:center}
+.big .v{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.up{color:#10b981}.dn{color:#ef4444}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+td.r,th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+.pill{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--soft)}
+.m4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:780px){.m4{grid-template-columns:1fr 1fr}}
+.tx{font-size:20px!important;line-height:1.25!important;letter-spacing:-.01em!important;padding:6px 0}
+.er4{grid-template-columns:1fr 70px 70px 1.6fr 36px}
+.eg .wide{grid-column:1/-1}
+td.m{color:var(--mute);font-size:13px}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow">Passure · KNA</div><h1 id="ti"></h1><div class="sub" id="su"></div></div>
+<button id="eb">Edit numbers</button></header>
+<section id="edit" class="card"></section>
+<div id="view"></div>
+<footer>Figures are updated daily by the reviewer.</footer>
+</main>
+<script id="data" type="application/json">{"title":"Passport Operations","reviewer":"Tawsif","period":"19 Nov – 14 Dec 2026","reviews":[["19 Nov", 12, 2, "Several (1 each)"], ["22 Nov", 37, 3, "Name mismatch with CoR"], ["23 Nov", 22, 3, "Several (1 each)"], ["24 Nov", 10, 0, ""], ["25 Nov", 19, 6, "Image background issue"], ["26 Nov", 28, 1, "Name mismatch with Passport"], ["29 Nov", 24, 7, "On hold by the system"], ["30 Nov", 31, 16, "On hold by the system"], ["1 Dec", 18, 9, "On hold by the system"], ["2 Dec", 15, 4, "On hold by the system"], ["3 Dec", 28, 9, "On hold by the system (tied)"], ["6 Dec", 14, 1, "Recommender detail issue"], ["7 Dec", 26, 7, "On hold by the system"], ["8 Dec", 34, 14, "On hold by the system"], ["9 Dec", 5, 0, ""], ["10 Dec", 24, 6, "Image background issue"], ["13 Dec", 13, 4, "On hold by the system"], ["14 Dec", 42, 7, "On hold by the system"]],"tickets":[["26 Nov",4],["29 Nov",20],["30 Nov",1],["1 Dec",22],["2 Dec",3],["3 Dec",12],["6 Dec",4],["7 Dec",1],["8 Dec",10],["9 Dec",4],["10 Dec",5],["13 Dec",13],["14 Dec",1]],"flags":[["On hold by the system",40],["Applicant can’t be identified",15],["Recommender detail issue",10],["Image background issue",7],["Name mismatch with CoR",5],["Passport no. mismatch",3],["Missing CoR",2],["Internal error",2],["Passport office refusal",2],["Swapped CoR & birth certificate",1],["Name mismatch with passport",1],["Given name flagged by the system",1],["Incorrect birth certificate",1],["No previously issued application",1],["Identification file type issue",1],["Incorrect CoR number format",1],["Unclear birth certificate scan",1],["Passport office rejection",1],["Parish name missing",1],["Name mismatch with birth certificate",1],["Incorrect current address",1],["Incorrect country",1],["Incorrect city of birth format",1]]}</script>
+<script id="js">
+const S=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((t,r)=>t+(+r[1]||0),0);
+let ALL=false,DAYS=false;
+function bars(a,col,unit){const m=Math.max(1,...a.map(r=>+r[1]||0));const avg=a.length?sum(a)/a.length:0;const H=142;
+ const cs=a.map(r=>{const v=+r[1]||0;return '<div class="c'+(v===m?' pk':'')+'" title="'+esc(r[0])+': '+v+' '+unit+'"><em>'+v+'</em><i style="height:'+(v/m*H)+'px"></i></div>'}).join('');
+ const xs=a.map(r=>{const p=String(r[0]).split(' ');return '<div><b>'+esc(p[0])+'</b>'+esc(p.slice(1).join(' '))+'</div>'}).join('');
+ return '<div class="sc" style="--col:'+col+'"><div class="pl">'+cs+'<div class="av" style="bottom:'+(avg/m*H)+'px"><span>avg '+avg.toFixed(1)+'</span></div></div><div class="xl">'+xs+'</div></div>'}
+function view(){
+ $('#ti').textContent=S.title;
+ $('#su').textContent='Reviewer: '+S.reviewer+'  ·  '+S.period;
+ const tot=sum(S.reviews),days=S.reviews.length,fl=sum(S.flags),tk=sum(S.tickets);
+ const avg=days?(tot/days).toFixed(1):'0';
+ const pk=S.reviews.reduce((x,r)=>(+r[1]>+x[1]?r:x),['–',0]);
+ const tp=S.tickets.reduce((x,r)=>(+r[1]>+x[1]?r:x),['–',0]);
+ const fs=[...S.flags].sort((a,b)=>b[1]-a[1]);
+ const k=(l,v,n,c)=>'<div class="card k" style="--c:'+c+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="n">'+n+'</div></div>';
+ const fm=Math.max(1,fs.length?+fs[0][1]:1);
+ const shown=ALL?fs:fs.slice(0,6);
+ const top=fs[0]?'“'+esc(fs[0][0])+'” is the biggest cause, at '+(fl?Math.round(fs[0][1]/fl*100):0)+'% of all flags.':'';
+ const last=S.reviews[S.reviews.length-1]||['–',0,0,''];
+ const tmap={},rmap={},fmap={},xmap={};
+ S.tickets.forEach(r=>tmap[r[0]]=+r[1]||0);
+ S.reviews.forEach(r=>{rmap[r[0]]=+r[1]||0;fmap[r[0]]=+r[2]||0;xmap[r[0]]=r[3]||''});
+ const lt=tmap[last[0]]||0,lf=+last[2]||0,lx=last[3]||'';
+ const d=avg>0?Math.round((last[1]/avg-1)*100):0;
+ const fp=last[1]>0?Math.round(lf/last[1]*100):0;
+ const labs=S.reviews.map(r=>r[0]);S.tickets.forEach(r=>{if(!labs.includes(r[0]))labs.push(r[0])});
+ const rl=[...labs].reverse();const rs=DAYS?rl:rl.slice(0,7);
+ const trs=rs.map(l=>{const v=rmap[l]||0,dd=avg>0?Math.round((v/avg-1)*100):0;return '<tr><td>'+esc(l)+'</td><td class="r"><b>'+v+'</b></td><td class="r">'+(fmap[l]||0)+'</td><td class="r">'+(tmap[l]||0)+'</td><td class="m">'+esc(xmap[l]||'–')+'</td><td class="r"><span class="pill '+(dd>=0?'up':'dn')+'">'+(dd>=0?'+':'')+dd+'%</span></td></tr>'}).join('');
+ const wk=S.reviews.slice(-7).map(r=>[r[0],+r[1]||0]),twk=wk.map(r=>[r[0],tmap[r[0]]||0]);
+ const m=(l,v,n,c,x)=>'<div class="card big"><div class="l" style="color:var(--mute);font-size:13px">'+l+'</div><div class="v'+(x?' tx':'')+'">'+v+'</div><div class="n '+(c||'')+'" style="font-size:13px;color:'+(c?'':'var(--mute)')+'">'+n+'</div></div>';
+ $('#view').innerHTML='<div class="sec">Latest day · '+esc(last[0])+'</div>'
+  +'<div class="hero"><p>On '+esc(last[0])+', '+esc(S.reviewer)+' reviewed <b>'+last[1]+'</b> applications, <b>'+lf+'</b> were flagged, and <b>'+lt+'</b> support '+(lt===1?'ticket was':'tickets were')+' handled.</p><small>Reviews were '+Math.abs(d)+'% '+(d>=0?'above':'below')+' the daily average of '+avg+'. '+(lf?'Most common flag: “'+esc(lx)+'”.':'No flags were raised.')+'</small></div>'
+  +'<div class="m4">'
+  +m('Applications reviewed',last[1],(d>=0?'▲ +':'▼ ')+d+'% vs average',d>=0?'up':'dn')
+  +m('Flagged',lf,fp+'% of reviewed')
+  +m('Tickets handled',lt,'same day')
+  +m('Top flag reason',esc(lx||'–'),lf?'most common that day':'no flags',null,1)+'</div>'
+  +'<div class="grid"><div class="card"><h2>Applications reviewed, last 7 days</h2><div class="cap">Darkest bar is the busiest day. Dashed line is the 7-day average.</div>'+bars(wk,'var(--a)','applications')+'</div>'
+  +'<div class="card"><h2>Support tickets handled, last 7 days</h2><div class="cap">Same days as the chart on the left. Days with no tickets show 0.</div>'+bars(twk,'var(--a2)','tickets')+'</div></div>'
+  +'<div class="card"><h2>Day by day</h2><div class="cap">Newest first. The % compares each day with the daily average.</div><div class="sc"><table><tr><th>Date</th><th class="r">Reviewed</th><th class="r">Flagged</th><th class="r">Tickets</th><th>Top flag reason</th><th class="r">vs average</th></tr>'+trs+'</table></div>'
+  +(labs.length>7?'<button class="more" id="td">'+(DAYS?'Show last 7 days only':'Show all '+labs.length+' days')+'</button>':'')+'</div>'
+  +'<div class="sec">Overall totals · '+esc(S.period)+'</div><div class="kpis">'
+  +k('Applications reviewed',tot,'total in the period','var(--a)')
+  +k('Working days',days,'days with reviews','var(--a2)')
+  +k('Daily average',avg,'applications per day','var(--a3)')
+  +k('Flags raised',fl,(tot?(fl/tot*100).toFixed(0):0)+'% of applications had an issue','#ef4444')
+  +k('Tickets handled',tk,'peak: '+esc(tp[0])+' ('+tp[1]+')','#8b5cf6')+'</div>'
+  +'<div class="card"><h2>Why applications were flagged</h2><div class="cap">'+fl+' flags across '+fs.length+' reasons. '+top+'</div>'
+  +shown.map((r,i)=>'<div class="fl'+(i===0?' top':'')+'"><span title="'+esc(r[0])+'">'+esc(r[0])+'</span><div class="tr"><i style="width:'+((+r[1]||0)/fm*100)+'%"></i></div><b>'+(+r[1]||0)+'<small>'+(fl?Math.round(r[1]/fl*100):0)+'%</small></b></div>').join('')
+  +(fs.length>6?'<button class="more" id="fa">'+(ALL?'Show top 6 only':'Show all '+fs.length+' reasons')+'</button>':'')+'</div>';
+}
+function rows(key,title){
+ return '<div'+(key==='reviews'?' class="wide"':'')+'><h3>'+title+'</h3><div id="r-'+key+'">'+S[key].map((r,i)=>row(key,i)).join('')+'</div><button data-add="'+key+'">+ Add</button></div>'}
+function row(key,i){const r=S[key][i];if(key==='reviews')return '<div class="er er4"><input data-k="reviews" data-i="'+i+'" data-f="0" value="'+esc(r[0])+'"><input type="number" min="0" title="Reviewed" data-k="reviews" data-i="'+i+'" data-f="1" value="'+(+r[1]||0)+'"><input type="number" min="0" title="Flagged" data-k="reviews" data-i="'+i+'" data-f="2" value="'+(+r[2]||0)+'"><input placeholder="Top flag reason" data-k="reviews" data-i="'+i+'" data-f="3" value="'+esc(r[3]||'')+'"><button data-del="reviews" data-i="'+i+'" aria-label="Remove">×</button></div>';return '<div class="er"><input data-k="'+key+'" data-i="'+i+'" data-f="0" value="'+esc(r[0])+'"><input type="number" min="0" data-k="'+key+'" data-i="'+i+'" data-f="1" value="'+(+r[1]||0)+'"><button data-del="'+key+'" data-i="'+i+'" aria-label="Remove">×</button></div>'}
+function edit(){
+ $('#edit').innerHTML='<h2>Edit numbers</h2><div class="cap">Changes show instantly. Press Save to publish them for everyone.</div>'
+ +'<div class="er" style="grid-template-columns:1fr 1fr 1fr"><input id="f-t" value="'+esc(S.title)+'"><input id="f-r" value="'+esc(S.reviewer)+'"><input id="f-p" value="'+esc(S.period)+'"></div><br>'
+ +'<div class="eg">'+rows('reviews','Per day: date · reviewed · flagged · top flag reason')+rows('tickets','Tickets per day')+rows('flags','Flag reasons')+'</div>'
+ +'<div class="bar"><button class="p" id="sv">Save & publish</button><button id="cx">Discard</button><span id="st"></span></div>';
+}
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){S[t.dataset.k][t.dataset.i][t.dataset.f]=(t.dataset.f==='1'||t.dataset.f==='2')?(+t.value||0):t.value;view()}
+ else if(t.id==='f-t'){S.title=t.value;view()}else if(t.id==='f-r'){S.reviewer=t.value;view()}else if(t.id==='f-p'){S.period=t.value;view()}});
+document.addEventListener('click',async e=>{const t=e.target;
+ if(t.id==='fa'){ALL=!ALL;view()}
+ else if(t.id==='td'){DAYS=!DAYS;view()}
+ else if(t.dataset.add){S[t.dataset.add].push(t.dataset.add==='reviews'?['New',0,0,'']:['New',0]);edit();view()}
+ else if(t.dataset.del){S[t.dataset.del].splice(+t.dataset.i,1);edit();view()}
+ else if(t.id==='cx'){location.reload()}
+ else if(t.id==='eb'){$('#edit').classList.toggle('on');if($('#edit').classList.contains('on'))edit()}
+ else if(t.id==='sv'){
+  const pw=sessionStorage.getItem('pw')||prompt('Admin password');
+  if(!pw)return;
+  $('#st').textContent='Saving…';
+  try{
+   const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json','x-password':pw},body:JSON.stringify(S)});
+   if(r.status===401){sessionStorage.removeItem('pw');$('#st').textContent='Wrong password';return}
+   if(!r.ok)throw 0;
+   sessionStorage.setItem('pw',pw);$('#st').textContent='Saved ✓ Everyone now sees the new numbers.';
+  }catch(x){$('#st').textContent='Could not save. Check the setup steps in the README.'}
+ }});
+view();
+(async()=>{try{const r=await fetch('/api/data',{cache:'no-store'});if(r.ok){const d=await r.json();if(d&&d.reviews){Object.assign(S,d);view()}}}catch(e){}})();
+</script></body></html>
