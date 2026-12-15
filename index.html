@@ -83,13 +83,34 @@ tr:last-child td{border-bottom:0}
 .er4{grid-template-columns:1fr 70px 70px 1.6fr 36px}
 .eg .wide{grid-column:1/-1}
 td.m{color:var(--mute);font-size:13px}
+.pl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));min-width:0;gap:6px}
+.xl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));min-width:0;gap:6px}
+.c,.xl div{width:auto;min-width:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.filt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filt input{width:auto}
+.dn2{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-bottom:16px}
+.lg{font-size:14px;margin:6px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+#pr{display:none;color:var(--mute);font-size:13px;margin-bottom:10px}
+@media print{
+:root:root:root{--bg:#fff;--card:#fff;--ink:#17171c;--mute:#6b6b78;--line:#e4e4ea;--soft:#efeffd;--sh:none}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.acts,.filt,.more,#edit,footer{display:none!important}
+#pr{display:block}main{padding:0}.card,.hero{box-shadow:none;break-inside:avoid}
+@page{margin:14mm}}
+.th{position:relative;width:64px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0}
+.th span{position:absolute;top:50%;transform:translateY(-50%);font-size:14px;line-height:1;opacity:.55}
+.th .s{left:9px}.th .m{right:9px}
+.th i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .25s;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.th[aria-checked="true"] i{transform:translateX(30px)}
+@media print{.th{display:none!important}}
 </style></head>
 <body><main>
 <header><div><div class="eyebrow">Passure · KNA</div><h1 id="ti"></h1><div class="sub" id="su"></div></div>
-<button id="eb">Edit numbers</button></header>
+<div class="acts"><button id="th" class="th" role="switch" aria-checked="false" aria-label="Toggle light and dark mode"><span class="s">☀️</span><span class="m">🌙</span><i id="thk">☀️</i></button><button id="pdf">Export PDF</button><button id="eb">Edit numbers</button></div></header>
+<div id="pr"></div>
 <section id="edit" class="card"></section>
 <div id="view"></div>
-<footer>Figures are updated daily by the reviewer.</footer>
 </main>
 <script id="data" type="application/json">{"title":"Passport Operations","reviewer":"Tawsif","period":"19 Nov – 14 Dec 2026","reviews":[["19 Nov", 12, 2, "Several (1 each)"], ["22 Nov", 37, 3, "Name mismatch with CoR"], ["23 Nov", 22, 3, "Several (1 each)"], ["24 Nov", 10, 0, ""], ["25 Nov", 19, 6, "Image background issue"], ["26 Nov", 28, 1, "Name mismatch with Passport"], ["29 Nov", 24, 7, "On hold by the system"], ["30 Nov", 31, 16, "On hold by the system"], ["1 Dec", 18, 9, "On hold by the system"], ["2 Dec", 15, 4, "On hold by the system"], ["3 Dec", 28, 9, "On hold by the system (tied)"], ["6 Dec", 14, 1, "Recommender detail issue"], ["7 Dec", 26, 7, "On hold by the system"], ["8 Dec", 34, 14, "On hold by the system"], ["9 Dec", 5, 0, ""], ["10 Dec", 24, 6, "Image background issue"], ["13 Dec", 13, 4, "On hold by the system"], ["14 Dec", 42, 7, "On hold by the system"]],"tickets":[["26 Nov",4],["29 Nov",20],["30 Nov",1],["1 Dec",22],["2 Dec",3],["3 Dec",12],["6 Dec",4],["7 Dec",1],["8 Dec",10],["9 Dec",4],["10 Dec",5],["13 Dec",13],["14 Dec",1]],"flags":[["On hold by the system",40],["Applicant can’t be identified",15],["Recommender detail issue",10],["Image background issue",7],["Name mismatch with CoR",5],["Passport no. mismatch",3],["Missing CoR",2],["Internal error",2],["Passport office refusal",2],["Swapped CoR & birth certificate",1],["Name mismatch with passport",1],["Given name flagged by the system",1],["Incorrect birth certificate",1],["No previously issued application",1],["Identification file type issue",1],["Incorrect CoR number format",1],["Unclear birth certificate scan",1],["Passport office rejection",1],["Parish name missing",1],["Name mismatch with birth certificate",1],["Incorrect current address",1],["Incorrect country",1],["Incorrect city of birth format",1]]}</script>
 <script id="js">
@@ -97,53 +118,66 @@ const S=JSON.parse(document.getElementById('data').textContent);
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum=a=>a.reduce((t,r)=>t+(+r[1]||0),0);
-let ALL=false,DAYS=false;
-function bars(a,col,unit){const m=Math.max(1,...a.map(r=>+r[1]||0));const avg=a.length?sum(a)/a.length:0;const H=142;
- const cs=a.map(r=>{const v=+r[1]||0;return '<div class="c'+(v===m?' pk':'')+'" title="'+esc(r[0])+': '+v+' '+unit+'"><em>'+v+'</em><i style="height:'+(v/m*H)+'px"></i></div>'}).join('');
- const xs=a.map(r=>{const p=String(r[0]).split(' ');return '<div><b>'+esc(p[0])+'</b>'+esc(p.slice(1).join(' '))+'</div>'}).join('');
- return '<div class="sc" style="--col:'+col+'"><div class="pl">'+cs+'<div class="av" style="bottom:'+(avg/m*H)+'px"><span>avg '+avg.toFixed(1)+'</span></div></div><div class="xl">'+xs+'</div></div>'}
+let ALL=false,DAYS=false,F={m:'week',from:'',to:''};
+const MO='JanFebMarAprMayJunJulAugSepOctNovDec';
+const iso=t=>new Date(t).toISOString().slice(0,10);
+function pd(l){const m=String(l).match(/(\d+)\s+([A-Za-z]{3})/);if(!m)return 0;const i=MO.indexOf(m[2][0].toUpperCase()+m[2].slice(1).toLowerCase());return Date.UTC(S.year||2026,i<0?0:i/3,+m[1])}
+function bars(a,col,unit){const m=Math.max(1,...a.map(r=>+r[1]||0));const avg=a.length?sum(a)/a.length:0;const H=142,n=a.length,st=Math.ceil(n/10),sv=n<=16;
+ const cs=a.map(r=>{const v=+r[1]||0;return '<div class="c'+(v===m&&v>0?' pk':'')+'" title="'+esc(r[0])+': '+v+' '+unit+'"><em>'+(sv?v:'')+'</em><i style="height:'+(v/m*H)+'px"></i></div>'}).join('');
+ const xs=a.map((r,i)=>{const p=String(r[0]).split(' ');return '<div>'+(i%st===0?'<b>'+esc(p[0])+'</b>'+esc(p.slice(1).join(' ')):'')+'</div>'}).join('');
+ return '<div style="--col:'+col+';--n:'+n+'"><div class="pl">'+cs+'<div class="av" style="bottom:'+(avg/m*H)+'px"><span>avg '+avg.toFixed(1)+'</span></div></div><div class="xl">'+xs+'</div></div>'}
+function donut(f,t){const C=2*Math.PI*54,p=t>0?Math.min(1,f/t):0;
+ return '<svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="Flagged share"><circle cx="70" cy="70" r="54" fill="none" stroke="var(--a2)" stroke-width="18"/><circle cx="70" cy="70" r="54" fill="none" stroke="#ef4444" stroke-width="18" stroke-dasharray="'+(p*C)+' '+C+'" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)">'+Math.round(p*100)+'%</text><text x="70" y="88" text-anchor="middle" font-size="11" fill="var(--mute)">flagged</text></svg>'}
 function view(){
  $('#ti').textContent=S.title;
  $('#su').textContent='Reviewer: '+S.reviewer+'  ·  '+S.period;
- const tot=sum(S.reviews),days=S.reviews.length,fl=sum(S.flags),tk=sum(S.tickets);
- const avg=days?(tot/days).toFixed(1):'0';
- const pk=S.reviews.reduce((x,r)=>(+r[1]>+x[1]?r:x),['–',0]);
- const tp=S.tickets.reduce((x,r)=>(+r[1]>+x[1]?r:x),['–',0]);
- const fs=[...S.flags].sort((a,b)=>b[1]-a[1]);
- const k=(l,v,n,c)=>'<div class="card k" style="--c:'+c+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="n">'+n+'</div></div>';
- const fm=Math.max(1,fs.length?+fs[0][1]:1);
- const shown=ALL?fs:fs.slice(0,6);
- const top=fs[0]?'“'+esc(fs[0][0])+'” is the biggest cause, at '+(fl?Math.round(fs[0][1]/fl*100):0)+'% of all flags.':'';
- const last=S.reviews[S.reviews.length-1]||['–',0,0,''];
- const tmap={},rmap={},fmap={},xmap={};
- S.tickets.forEach(r=>tmap[r[0]]=+r[1]||0);
+ const rmap={},fmap={},xmap={},tmap={};
  S.reviews.forEach(r=>{rmap[r[0]]=+r[1]||0;fmap[r[0]]=+r[2]||0;xmap[r[0]]=r[3]||''});
- const lt=tmap[last[0]]||0,lf=+last[2]||0,lx=last[3]||'';
- const d=avg>0?Math.round((last[1]/avg-1)*100):0;
- const fp=last[1]>0?Math.round(lf/last[1]*100):0;
- const labs=S.reviews.map(r=>r[0]);S.tickets.forEach(r=>{if(!labs.includes(r[0]))labs.push(r[0])});
- const rl=[...labs].reverse();const rs=DAYS?rl:rl.slice(0,7);
- const trs=rs.map(l=>{const v=rmap[l]||0,dd=avg>0?Math.round((v/avg-1)*100):0;return '<tr><td>'+esc(l)+'</td><td class="r"><b>'+v+'</b></td><td class="r">'+(fmap[l]||0)+'</td><td class="r">'+(tmap[l]||0)+'</td><td class="m">'+esc(xmap[l]||'–')+'</td><td class="r"><span class="pill '+(dd>=0?'up':'dn')+'">'+(dd>=0?'+':'')+dd+'%</span></td></tr>'}).join('');
- const wk=S.reviews.slice(-7).map(r=>[r[0],+r[1]||0]),twk=wk.map(r=>[r[0],tmap[r[0]]||0]);
+ S.tickets.forEach(r=>tmap[r[0]]=+r[1]||0);
+ const all=[...new Set([...S.reviews.map(r=>r[0]),...S.tickets.map(r=>r[0])])].sort((a,b)=>pd(a)-pd(b));
+ const tot=sum(S.reviews),days=S.reviews.length,avg=days?tot/days:0,avgS=avg.toFixed(1);
+ const last=S.reviews.length?S.reviews[S.reviews.length-1]:['–',0,0,''];
+ const lr=+last[1]||0,lt=tmap[last[0]]||0,lf=fmap[last[0]]||0,lx=xmap[last[0]]||'';
+ const d=avg>0?Math.round((lr/avg-1)*100):0,fp=lr>0?Math.round(lf/lr*100):0;
+ const lastD=all.length?pd(all[all.length-1]):0;
+ if(F.m==='custom'&&!F.from&&all.length){F.from=iso(pd(all[0]));F.to=iso(lastD)}
+ const sel=F.m==='week'?all.slice(-7):F.m==='month'?all.filter(l=>pd(l)>=lastD-29*864e5):F.m==='custom'?all.filter(l=>(!F.from||pd(l)>=Date.parse(F.from))&&(!F.to||pd(l)<=Date.parse(F.to))):all;
+ const rng=sel.length?(sel.length>1?sel[0]+' – '+sel[sel.length-1]:sel[0]):'no data';
+ const wr=sel.map(l=>[l,rmap[l]||0]),wt=sel.map(l=>[l,tmap[l]||0]);
+ const rT=sum(wr),tT=sum(wt),fT=sel.reduce((t,l)=>t+(fmap[l]||0),0),rD=sel.filter(l=>l in rmap).length;
+ const rA=rD?(rT/rD).toFixed(1):'0';
+ const tp=wt.reduce((x,r)=>r[1]>x[1]?r:x,['–',0]);
+ const fs=[...S.flags].sort((a,b)=>b[1]-a[1]),fl=sum(S.flags);
+ const fm=Math.max(1,fs.length?+fs[0][1]:1),shown=ALL?fs:fs.slice(0,6);
+ const top=fs[0]?'“'+esc(fs[0][0])+'” is the biggest cause, at '+(fl?Math.round(fs[0][1]/fl*100):0)+'% of all flags.':'';
+ const rs=[...sel].reverse();
+ const trs=(DAYS?rs:rs.slice(0,7)).map(l=>{const v=rmap[l]||0,dd=avg>0?Math.round((v/avg-1)*100):0;return '<tr><td>'+esc(l)+'</td><td class="r"><b>'+v+'</b></td><td class="r">'+(fmap[l]||0)+'</td><td class="r">'+(tmap[l]||0)+'</td><td class="m">'+esc(xmap[l]||'–')+'</td><td class="r"><span class="pill '+(dd>=0?'up':'dn')+'">'+(dd>=0?'+':'')+dd+'%</span></td></tr>'}).join('');
  const m=(l,v,n,c,x)=>'<div class="card big"><div class="l" style="color:var(--mute);font-size:13px">'+l+'</div><div class="v'+(x?' tx':'')+'">'+v+'</div><div class="n '+(c||'')+'" style="font-size:13px;color:'+(c?'':'var(--mute)')+'">'+n+'</div></div>';
+ const k=(l,v,n,c)=>'<div class="card k" style="--c:'+c+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="n">'+n+'</div></div>';
+ const none='<div class="cap">No days in this range.</div>';
+ $('#pr').textContent='Operations report · '+rng+' · generated '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
  $('#view').innerHTML='<div class="sec">Latest day · '+esc(last[0])+'</div>'
-  +'<div class="hero"><p>On '+esc(last[0])+', '+esc(S.reviewer)+' reviewed <b>'+last[1]+'</b> applications, <b>'+lf+'</b> were flagged, and <b>'+lt+'</b> support '+(lt===1?'ticket was':'tickets were')+' handled.</p><small>Reviews were '+Math.abs(d)+'% '+(d>=0?'above':'below')+' the daily average of '+avg+'. '+(lf?'Most common flag: “'+esc(lx)+'”.':'No flags were raised.')+'</small></div>'
+  +'<div class="hero"><p>On '+esc(last[0])+', <b>'+lr+'</b> applications were reviewed, <b>'+lf+'</b> were flagged and <b>'+lt+'</b> support '+(lt===1?'ticket was':'tickets were')+' handled.</p><small>Reviews were '+Math.abs(d)+'% '+(d>=0?'above':'below')+' the daily average of '+avgS+'. '+(lf?'Most common flag: “'+esc(lx)+'”.':'No flags were raised.')+'</small></div>'
   +'<div class="m4">'
-  +m('Applications reviewed',last[1],(d>=0?'▲ +':'▼ ')+d+'% vs average',d>=0?'up':'dn')
+  +m('Applications reviewed',lr,(d>=0?'▲ +':'▼ ')+d+'% vs average',d>=0?'up':'dn')
   +m('Flagged',lf,fp+'% of reviewed')
   +m('Tickets handled',lt,'same day')
   +m('Top flag reason',esc(lx||'–'),lf?'most common that day':'no flags',null,1)+'</div>'
-  +'<div class="grid"><div class="card"><h2>Applications reviewed, last 7 days</h2><div class="cap">Darkest bar is the busiest day. Dashed line is the 7-day average.</div>'+bars(wk,'var(--a)','applications')+'</div>'
-  +'<div class="card"><h2>Support tickets handled, last 7 days</h2><div class="cap">Same days as the chart on the left. Days with no tickets show 0.</div>'+bars(twk,'var(--a2)','tickets')+'</div></div>'
-  +'<div class="card"><h2>Day by day</h2><div class="cap">Newest first. The % compares each day with the daily average.</div><div class="sc"><table><tr><th>Date</th><th class="r">Reviewed</th><th class="r">Flagged</th><th class="r">Tickets</th><th>Top flag reason</th><th class="r">vs average</th></tr>'+trs+'</table></div>'
-  +(labs.length>7?'<button class="more" id="td">'+(DAYS?'Show last 7 days only':'Show all '+labs.length+' days')+'</button>':'')+'</div>'
-  +'<div class="sec">Overall totals · '+esc(S.period)+'</div><div class="kpis">'
-  +k('Applications reviewed',tot,'total in the period','var(--a)')
-  +k('Working days',days,'days with reviews','var(--a2)')
-  +k('Daily average',avg,'applications per day','var(--a3)')
-  +k('Flags raised',fl,(tot?(fl/tot*100).toFixed(0):0)+'% of applications had an issue','#ef4444')
-  +k('Tickets handled',tk,'peak: '+esc(tp[0])+' ('+tp[1]+')','#8b5cf6')+'</div>'
-  +'<div class="card"><h2>Why applications were flagged</h2><div class="cap">'+fl+' flags across '+fs.length+' reasons. '+top+'</div>'
+  +'<div class="card dn2">'+donut(lf,lr)+'<div><div class="lg"><i style="background:#ef4444"></i>Flagged <b>'+lf+'</b> ('+fp+'%)</div><div class="lg"><i style="background:var(--a2)"></i>Not flagged <b>'+Math.max(0,lr-lf)+'</b> ('+(lr?100-fp:0)+'%)</div></div></div>'
+  +'<div class="sec">Trends · '+esc(rng)+'</div><div class="filt">'
+  +['week:Last 7 days','month:Last 30 days','custom:Custom','all:All'].map(x=>{const q=x.split(':');return '<button data-m="'+q[0]+'" class="'+(F.m===q[0]?'p':'')+'">'+q[1]+'</button>'}).join('')
+  +(F.m==='custom'?'<input type="date" id="ff" value="'+F.from+'"><input type="date" id="ft" value="'+F.to+'">':'')+'</div>'
+  +'<div class="grid"><div class="card"><h2>Applications reviewed per day</h2><div class="cap">Darkest bar is the busiest day. Dashed line is the average for this range.</div>'+(sel.length?bars(wr,'var(--a)','applications'):none)+'</div>'
+  +'<div class="card"><h2>Support tickets handled per day</h2><div class="cap">Same days as the chart on the left. Days with no tickets show 0.</div>'+(sel.length?bars(wt,'var(--a2)','tickets'):none)+'</div></div>'
+  +'<div class="card"><h2>Day by day</h2><div class="cap">Newest first. The % compares each day with the overall daily average.</div><div class="sc"><table><tr><th>Date</th><th class="r">Reviewed</th><th class="r">Flagged</th><th class="r">Tickets</th><th>Top flag reason</th><th class="r">vs average</th></tr>'+trs+'</table></div>'
+  +(rs.length>7?'<button class="more" id="td">'+(DAYS?'Show latest 7 only':'Show all '+rs.length+' days')+'</button>':'')+'</div>'
+  +'<div class="sec">Totals · '+esc(rng)+'</div><div class="kpis">'
+  +k('Applications reviewed',rT,'in this range','var(--a)')
+  +k('Working days',rD,'days with reviews','var(--a2)')
+  +k('Daily average',rA,'applications per day','var(--a3)')
+  +k('Flags raised',fT,(rT?Math.round(fT/rT*100):0)+'% of applications had an issue','#ef4444')
+  +k('Tickets handled',tT,'peak: '+esc(tp[0])+' ('+tp[1]+')','#8b5cf6')+'</div>'
+  +'<div class="card"><h2>Why applications were flagged</h2><div class="cap">'+fl+' flags across '+fs.length+' reasons, for the whole period (not affected by the filter). '+top+'</div>'
   +shown.map((r,i)=>'<div class="fl'+(i===0?' top':'')+'"><span title="'+esc(r[0])+'">'+esc(r[0])+'</span><div class="tr"><i style="width:'+((+r[1]||0)/fm*100)+'%"></i></div><b>'+(+r[1]||0)+'<small>'+(fl?Math.round(r[1]/fl*100):0)+'%</small></b></div>').join('')
   +(fs.length>6?'<button class="more" id="fa">'+(ALL?'Show top 6 only':'Show all '+fs.length+' reasons')+'</button>':'')+'</div>';
 }
@@ -161,6 +195,8 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(t.id==='f-t'){S.title=t.value;view()}else if(t.id==='f-r'){S.reviewer=t.value;view()}else if(t.id==='f-p'){S.period=t.value;view()}});
 document.addEventListener('click',async e=>{const t=e.target;
  if(t.id==='fa'){ALL=!ALL;view()}
+ else if(t.id==='pdf'){window.print()}
+ else if(t.dataset.m){F.m=t.dataset.m;view()}
  else if(t.id==='td'){DAYS=!DAYS;view()}
  else if(t.dataset.add){S[t.dataset.add].push(t.dataset.add==='reviews'?['New',0,0,'']:['New',0]);edit();view()}
  else if(t.dataset.del){S[t.dataset.del].splice(+t.dataset.i,1);edit();view()}
@@ -177,6 +213,12 @@ document.addEventListener('click',async e=>{const t=e.target;
    sessionStorage.setItem('pw',pw);$('#st').textContent='Saved ✓ Everyone now sees the new numbers.';
   }catch(x){$('#st').textContent='Could not save. Check the setup steps in the README.'}
  }});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='ff'){F.from=t.value;view()}else if(t.id==='ft'){F.to=t.value;view()}});
+function applyTheme(t){document.documentElement.dataset.theme=t;$('#th').setAttribute('aria-checked',t==='dark');$('#thk').textContent=t==='dark'?'🌙':'☀️'}
+let TH=null;try{TH=localStorage.getItem('theme')}catch(e){}
+if(!TH)TH=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+applyTheme(TH);
+$('#th').addEventListener('click',()=>{TH=TH==='dark'?'light':'dark';applyTheme(TH);try{localStorage.setItem('theme',TH)}catch(e){}});
 view();
 (async()=>{try{const r=await fetch('/api/data',{cache:'no-store'});if(r.ok){const d=await r.json();if(d&&d.reviews){Object.assign(S,d);view()}}}catch(e){}})();
 </script></body></html>
